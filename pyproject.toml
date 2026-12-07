@@ -1,0 +1,11 @@
+[project]
+name = "office-assistant-local"
+version = "0.1.0"
+description = "社内だけで動く事務アシスタント（見本）。ローカルの小さい LLM が案を出し、人が承認したものだけを普通のプログラムが実行する"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+# 画面の口（FastAPI）を使うときだけ。本体は標準ライブラリだけ
+web = ["fastapi==0.165.2", "uvicorn==0.56.0"]
+

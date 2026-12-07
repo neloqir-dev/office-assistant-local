@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社内だけで動く事務アシスタント（見本）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">見本（架空のデータ）・ひなたぼっこ住まいメンテ</p>
+    <h1>社内だけで動く事務アシスタント</h1>
+    <p class="lead">メール・顧客の表・予約のカレンダーを、社内の PC 1台の中の AI が読んで<strong>案</strong>を出します。実行するのは、人が承認したものだけです。</p>
+    <p class="source" id="source-note"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="who" aria-label="操作する人">
+    <label for="user">操作する人</label>
+    <select id="user"></select>
+    <p class="who-note" id="who-note"></p>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="承認待ちの種類" id="tabs"></nav>
+
+  <div class="layout">
+    <section class="queue" aria-labelledby="queue-h">
+      <h2 id="queue-h">承認待ち <span class="count" id="count"></span></h2>
+      <ol id="queue" class="cards"></ol>
+    </section>
+    <aside class="log" aria-labelledby="log-h">
+      <h2 id="log-h">実行の記録</h2>
+      <p class="hint" id="log-hint">だれが・いつ・何を承認したか。このページの中だけの記録で、どこにも送りません（読みなおすと消えます）。</p>
+      <ol id="log" class="log-list"></ol>
+    </aside>
+  </div>
+
+  <section class="numbers" aria-labelledby="num-h">
+    <h2 id="num-h">測った数字</h2>
+    <p id="num-note" class="hint"></p>
+    <div class="table-scroll"><table id="num-table"></table></div>
+    <ul id="num-more" class="plain"></ul>
+  </section>
+
+  <section class="rules" aria-labelledby="rules-h">
+    <h2 id="rules-h">AI に任せること・任せないこと</h2>
+    <div class="two">
+      <div>
+        <h3>AI（ローカルの小さいモデル）</h3>
+        <ul>
+          <li>メールの分類と急ぎ度（選択肢から1つ）</li>
+          <li>返事の下書き（保存するだけ。送らない）</li>
+          <li>メールから希望の日を読み取る</li>
+          <li>顧客の表の2行が同じ人かどうか</li>
+        </ul>
+      </div>
+      <div>
+        <h3>普通のプログラム（AI を通さない）</h3>
+        <ul>
+          <li>カレンダーの同期（変更・取り消し・重なり）と、空いている時間の計算</li>
+          <li>だれが何を見られるか・承認できるか（権限の表）</li>
+          <li>承認されたものの実行と、操作の記録</li>
+          <li>AI への指示らしい文を探す・約束の言葉が入った下書きを捨てる</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>見本です。店・人・メール・予定はすべて架空です。このページは AI を呼ばず、記録を再生しています。</p>
+</footer>
+
+<template id="tpl-card">
+  <li class="card">
+    <div class="card-head">
+      <span class="origin" data-f="origin"></span>
+      <span class="area" data-f="area"></span>
+      <span class="state" data-f="state"></span>
+    </div>
+    <p class="title" data-f="title"></p>
+    <p class="action" data-f="action"></p>
+    <ul class="notes" data-f="notes"></ul>
+    <details data-f="evidence-box"><summary>元の文を見る</summary><pre data-f="evidence"></pre></details>
+    <div class="buttons">
+      <button type="button" class="approve" data-f="approve">承認して実行</button>
+      <button type="button" class="reject" data-f="reject">却下</button>
+    </div>
+    <p class="why" data-f="why"></p>
+    <p class="result" data-f="result"></p>
+  </li>
+</template>
+
+<script src="data/record.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

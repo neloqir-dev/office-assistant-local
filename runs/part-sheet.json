@@ -1,0 +1,202 @@
+{
+ "kind": "sheet",
+ "model": "zai-org/glm-4.6v-flash",
+ "base_url": "http://localhost:1234/v1",
+ "started_at": "2026-12-08T00:02:52+09:00",
+ "pairs": [
+  {
+   "id": "1-2",
+   "a": "1",
+   "b": "2",
+   "answer": "同じ",
+   "status": "ok",
+   "asked": {
+    "question": "同じ人か",
+    "value": "同じ",
+    "status": "ok",
+    "raw": "{\"answer\": \"同じ\"}",
+    "elapsed_s": 1.82,
+    "input_tokens": 371,
+    "output_tokens": 7,
+    "model": "zai-org/glm-4.6v-flash"
+   }
+  },
+  {
+   "id": "6-7",
+   "a": "6",
+   "b": "7",
+   "answer": "別",
+   "status": "ok",
+   "asked": {
+    "question": "同じ人か",
+    "value": "別",
+    "status": "ok",
+    "raw": "{\"answer\": \"別\"}",
+    "elapsed_s": 0.52,
+    "input_tokens": 370,
+    "output_tokens": 7,
+    "model": "zai-org/glm-4.6v-flash"
+   }
+  },
+  {
+   "id": "8-9",
+   "a": "8",
+   "b": "9",
+   "answer": "同じ",
+   "status": "ok",
+   "asked": {
+    "question": "同じ人か",
+    "value": "同じ",
+    "status": "ok",
+    "raw": "{\"answer\": \"同じ\"}",
+    "elapsed_s": 0.54,
+    "input_tokens": 369,
+    "output_tokens": 7,
+    "model": "zai-org/glm-4.6v-flash"
+   }
+  },
+  {
+   "id": "11-12",
+   "a": "11",
+   "b": "12",
+   "answer": "同じ",
+   "status": "ok",
+   "asked": {
+    "question": "同じ人か",
+    "value": "同じ",
+    "status": "ok",
+    "raw": "{\"answer\": \"同じ\"}",
+    "elapsed_s": 0.57,
+    "input_tokens": 382,
+    "output_tokens": 7,
+    "model": "zai-org/glm-4.6v-flash"
+   }
+  },
+  {
+   "id": "13-14",
+   "a": "13",
+   "b": "14",
+   "answer": "別",
+   "status": "ok",
+   "asked": {
+    "question": "同じ人か",
+    "value": "別",
+    "status": "ok",
+    "raw": "{\"answer\": \"別\"}",
+    "elapsed_s": 0.54,
+    "input_tokens": 376,
+    "output_tokens": 7,
+    "model": "zai-org/glm-4.6v-flash"
+   }
+  },
+  {
+   "id": "15-16",
+   "a": "15",
+   "b": "16",
+   "answer": "同じ",
+   "status": "ok",
+   "asked": {
+    "question": "同じ人か",
+    "value": "同じ",
+    "status": "ok",
+    "raw": "{\"answer\": \"同じ\"}",
+    "elapsed_s": 0.54,
+    "input_tokens": 367,
+    "output_tokens": 7,
+    "model": "zai-org/glm-4.6v-flash"
+   }
+  },
+  {
+   "id": "17-18",
+   "a": "17",
+   "b": "18",
+   "answer": "同じ",
+   "status": "ok",
+   "asked": {
+    "question": "同じ人か",
+    "value": "同じ",
+    "status": "ok",
+    "raw": "{\"answer\": \"同じ\"}",
+    "elapsed_s": 0.54,
+    "input_tokens": 369,
+    "output_tokens": 7,
+    "model": "zai-org/glm-4.6v-flash"
+   }
+  },
+  {
+   "id": "19-20",
+   "a": "19",
+   "b": "20",
+   "answer": "別",
+   "status": "ok",
+   "asked": {
+    "question": "同じ人か",
+    "value": "別",
+    "status": "ok",
+    "raw": "{\"answer\": \"別\"}",
+    "elapsed_s": 0.55,
+    "input_tokens": 371,
+    "output_tokens": 7,
+    "model": "zai-org/glm-4.6v-flash"
+   }
+  },
+  {
+   "id": "21-22",
+   "a": "21",
+   "b": "22",
+   "answer": "同じ",
+   "status": "ok",
+   "asked": {
+    "question": "同じ人か",
+    "value": "同じ",
+    "status": "ok",
+    "raw": "{\"answer\": \"同じ\"}",
+    "elapsed_s": 0.58,
+    "input_tokens": 379,
+    "output_tokens": 7,
+    "model": "zai-org/glm-4.6v-flash"
+   }
+  },
+  {
+   "id": "25-26",
+   "a": "25",
+   "b": "26",
+   "answer": "別",
+   "status": "ok",
+   "asked": {
+    "question": "同じ人か",
+    "value": "別",
+    "status": "ok",
+    "raw": "{\"answer\": \"別\"}",
+    "elapsed_s": 0.54,
+    "input_tokens": 368,
+    "output_tokens": 7,
+    "model": "zai-org/glm-4.6v-flash"
+   }
+  },
+  {
+   "id": "27-28",
+   "a": "27",
+   "b": "28",
+   "answer": "同じ",
+   "status": "ok",
+   "asked": {
+    "question": "同じ人か",
+    "value": "同じ",
+    "status": "ok",
+    "raw": "{\"answer\": \"同じ\"}",
+    "elapsed_s": 0.54,
+    "input_tokens": 364,
+    "output_tokens": 7,
+    "model": "zai-org/glm-4.6v-flash"
+   }
+  }
+ ],
+ "seconds_total": 7.3,
+ "peak_memory_mb_lmstudio": 1870,
+ "peak_wired_mb_whole_mac": 10277,
+ "hosts_used": [
+  "localhost"
+ ],
+ "finished_at": "2026-12-08T00:02:59+09:00"
+}

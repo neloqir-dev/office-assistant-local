@@ -1,0 +1,22 @@
+{
+  "_説明": "だれが、どの箱・表・カレンダーを見られるか（見る）と、案を実行してよいか（承認）。架空の店の3人。AI はこの表を読まず、変えられない。変えるのは管理者だけで、変えたら記録に残る。",
+  "users": {
+    "sasaki": {"name": "佐々木（店長）", "admin": true},
+    "ogawa": {"name": "小川（事務）", "admin": false},
+    "tanaka": {"name": "田中（作業の担当）", "admin": false}
+  },
+  "resources": {
+    "mail:madoguchi": "問い合わせ窓口のメール",
+    "sheet:customers": "顧客の表",
+    "calendar:yoyaku": "予約のカレンダー"
+  },
+  "grants": [
+    {"user": "sasaki", "resource": "mail:madoguchi", "level": "承認"},
+    {"user": "sasaki", "resource": "sheet:customers", "level": "承認"},
+    {"user": "sasaki", "resource": "calendar:yoyaku", "level": "承認"},
+    {"user": "ogawa", "resource": "mail:madoguchi", "level": "承認"},
+    {"user": "ogawa", "resource": "sheet:customers", "level": "見る"},
+    {"user": "ogawa", "resource": "calendar:yoyaku", "level": "承認"},
+    {"user": "tanaka", "resource": "calendar:yoyaku", "level": "見る"}
+  ]
+}
