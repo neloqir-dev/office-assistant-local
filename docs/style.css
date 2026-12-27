@@ -6,21 +6,23 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.6; }
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.6;
+  word-break: auto-phrase; text-wrap: pretty; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 .top { background: #1f2a2e; color: #fff; padding: 28px 0 22px; }
 .kicker { margin: 0; font-size: 13px; opacity: .8; }
 h1 { margin: 4px 0 8px; font-size: 26px; }
+h1, h2, h3 { text-wrap: balance; }
 .lead { margin: 0 0 10px; max-width: 760px; }
 .source { margin: 0; font-size: 13px; background: rgba(255,255,255,.1); padding: 8px 12px; border-radius: 8px; max-width: 860px; }
 h2 { font-size: 18px; margin: 0 0 10px; }
 h3 { font-size: 15px; margin: 0 0 6px; }
 .who { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 0 12px; }
 .who label { font-weight: 600; }
-.who select { font-size: 15px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+.who select { font-size: 15px; padding: 6px 10px; min-height: 44px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
 .who-note { margin: 0; color: var(--muted); font-size: 13px; flex-basis: 100%; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-.tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; color: var(--ink); }
+.tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; min-height: 44px; font-size: 14px; cursor: pointer; color: var(--ink); }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
 .count { font-weight: 400; color: var(--muted); font-size: 14px; }
@@ -40,11 +42,11 @@ h3 { font-size: 15px; margin: 0 0 6px; }
 .action { margin: 0; color: var(--muted); font-size: 13px; }
 .notes { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--no); }
 .notes:empty { display: none; }
-details { margin-top: 6px; font-size: 13px; }
-summary { cursor: pointer; color: var(--muted); }
+details { margin-top: 0; font-size: 13px; }
+summary { cursor: pointer; color: var(--muted); padding: 12px 0; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f6f6f3; padding: 8px 10px; border-radius: 8px; margin: 6px 0 0; font-family: inherit; }
 .buttons { display: flex; gap: 8px; margin-top: 10px; }
-.buttons button { font-size: 14px; padding: 7px 14px; border-radius: 8px; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); min-height: 40px; }
+.buttons button { font-size: 14px; padding: 7px 14px; border-radius: 8px; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); min-height: 44px; }
 .buttons .approve { background: var(--ok); border-color: var(--ok); color: #fff; }
 .buttons button:disabled { background: #eee; color: #888; border-color: #ddd; cursor: not-allowed; }
 .why { margin: 6px 0 0; font-size: 12px; color: var(--muted); }

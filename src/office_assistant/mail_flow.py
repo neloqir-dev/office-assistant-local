@@ -48,7 +48,8 @@ class MailResult:
 def mail_text(mail: Mail) -> tuple[str, str]:
     body, _ = redact(mail.body)
     sender, _ = redact(mail.sender)
-    text = f"差出人: {sender}\n件名: {mail.subject}\n受信日時: {mail.date_text}\n本文:\n{body}"
+    subject, _ = redact(mail.subject)
+    text = f"差出人: {sender}\n件名: {subject}\n受信日時: {mail.date_text}\n本文:\n{body}"
     return text, body
 
 
@@ -59,6 +60,14 @@ def process_mail(mail: Mail, llm: LLM, want_dates: bool | None = None) -> MailRe
         r.injection = True
         r.needs_human = True
         r.notes.append("AI への指示らしい文があります（仕組みの側で見つけました）。従わずに案を出しています")
+
+    if mail.problems:
+        r.needs_human = True
+        r.notes += mail.problems
+    if not (mail.subject.strip() or mail.body.strip()):
+        r.needs_human = True
+        r.notes.append("件名も本文も読み取れません。AI には聞いていません")
+        return r
 
     a = asks.ask_category(llm, text)
     r.asked.append(a)

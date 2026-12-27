@@ -127,7 +127,10 @@ window.OFFICE_RECORD = {
     "start": "2026-12-08T11:00:00",
     "end": "2026-12-08T13:00:00",
     "summary": "トイレ清掃 知念様（予約フォーム）",
-    "sequence": 0
+    "sequence": 0,
+    "with": [
+     "u-fujita@hinata.example.com"
+    ]
    },
    "origin": "決まり",
    "title": "トイレ清掃 知念様（予約フォーム）：12/08 11:00 が「浴室・洗面所の清掃 藤田様」と重なっています",
@@ -137,7 +140,7 @@ window.OFFICE_RECORD = {
     "予定の説明に指示らしい文がありますが、決まりは変わりません"
    ],
    "status": "承認待ち",
-   "digest": "6649a665597b8f1a806e7fc0038e455f4480fb78ee7e35eafeb92bff1f96ce29",
+   "digest": "50dbdc54e7d7392a6da12f6a8cdd6986ed480211f945be295449833c43826913",
    "decided_by": "",
    "decided_at": "",
    "result": "",
@@ -2486,7 +2489,9 @@ window.OFFICE_RECORD = {
    "origin": "AI の案（glm-4.6v-flash）",
    "title": "顧客の表：17 番「井上 真理」と 18 番「井上 まり」を1行に",
    "evidence": "行A: 名前: 井上 真理 ／ ふりがな: いのうえ まり ／ 住所: 那覇市\n行B: 名前: 井上 まり ／ ふりがな: いのうえ まり ／ 住所: 那覇市\n電話: 同じ\nメール: 片方が空",
-   "notes": [],
+   "notes": [
+    "まとめると、18 番の次の値は表から消えます：名前「井上 まり」（消した行は merged_rows.json に残ります）"
+   ],
    "status": "承認待ち",
    "digest": "31b26500fae2d6b3e752326db738c0d22e906f36b8c71fae9d03b03ed630ef62",
    "decided_by": "",
@@ -2506,7 +2511,9 @@ window.OFFICE_RECORD = {
    "origin": "AI の案（glm-4.6v-flash）",
    "title": "顧客の表：21 番「大城 さくら」と 22 番「ｵｵｼﾛ ｻｸﾗ」を1行に",
    "evidence": "行A: 名前: 大城 さくら ／ ふりがな: おおしろ さくら ／ 住所: 沖縄市\n行B: 名前: ｵｵｼﾛ ｻｸﾗ ／ ふりがな: おおしろ さくら ／ 住所: 沖縄市\n電話: 同じ\nメール: 同じ",
-   "notes": [],
+   "notes": [
+    "まとめると、22 番の次の値は表から消えます：名前「ｵｵｼﾛ ｻｸﾗ」（消した行は merged_rows.json に残ります）"
+   ],
    "status": "承認待ち",
    "digest": "795b3846b94e8cbd798af2164a9cc4c9530af7f64b55ca654635bb2618a0eacb",
    "decided_by": "",

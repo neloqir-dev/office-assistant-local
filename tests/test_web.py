@@ -3,6 +3,7 @@
 FastAPI が入っていない Python（.venv の外）では飛ばす。
 """
 
+import http.client
 import json
 import socket
 import tempfile
@@ -106,6 +107,13 @@ class Web(unittest.TestCase):
         self.assertIn("権限を変えた", [e["action"] for e in everything])
         code, _ = self.call("/api/permissions", "sasaki", "POST", {"user": "ogawa", "resource": "sheet:customers", "level": None})
         self.assertEqual(code, 200)
+
+    def test_6_other_host_names_are_refused(self):
+        for host, want in (("evil.example", 400), (f"localhost:{self.port}", 200)):
+            c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+            c.request("GET", "/api/proposals", headers={"Host": host, "X-User": "sasaki"})
+            self.assertEqual(c.getresponse().status, want, host)
+            c.close()
 
     def test_5_listens_only_on_this_pc(self):
         src = (ROOT / "src" / "office_assistant" / "web.py").read_text(encoding="utf-8")

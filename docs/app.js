@@ -63,8 +63,8 @@
       var ok = true;
       if (p.kind === "calendar.hold" || p.kind === "calendar.conflict") {
         var hit = clashes(p.payload.start, p.payload.end, p.payload.uid);
-        // 重なりを承知で入れる案は、もともと重なっている予定（同期で見つけたもの）を許す
-        if (p.kind === "calendar.conflict") hit = hit.filter(function (e) { return e.status === "TENTATIVE"; });
+        // 重なりを承知で入れる案は、並べたときに重なっていた予定だけを許す（Python の executor と同じ）
+        if (p.kind === "calendar.conflict") hit = hit.filter(function (e) { return (p.payload["with"] || []).indexOf(e.uid) < 0; });
         if (hit.length) {
           ok = false;
           p.status = "実行できなかった";

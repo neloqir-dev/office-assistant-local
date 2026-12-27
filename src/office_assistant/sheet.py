@@ -19,13 +19,30 @@ COLUMNS = ("番号", "名前", "ふりがな", "電話", "メール", "住所", 
 
 
 def load_rows(path: Path) -> list[dict]:
-    with open(path, encoding="utf-8", newline="") as f:
-        return [dict(r) for r in csv.DictReader(f)]
+    """UTF-8（Excel が付ける印があってもよい）と、Excel の古い日本語の形（cp932）を読む。知らない列は、そのまま持つ。"""
+    raw = Path(path).read_bytes()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        try:
+            text = raw.decode("cp932")
+        except UnicodeDecodeError:
+            raise ValueError(f"{Path(path).name} の文字の種類が分かりません。UTF-8 の CSV で保存し直してください") from None
+    reader = csv.DictReader(io.StringIO(text, newline=""))
+    lack = [c for c in COLUMNS if c not in (reader.fieldnames or [])]
+    if lack:
+        raise ValueError(f'{Path(path).name} に「{"・".join(lack)}」の列がありません')
+    rows = []
+    for r in reader:
+        if None in r:
+            raise ValueError(f"{Path(path).name} の {reader.line_num} 行目に、見出しより多い値があります")
+        rows.append({k: v or "" for k, v in r.items()})
+    return rows
 
 
 def dump_rows(rows: list[dict]) -> str:
     buf = io.StringIO()
-    w = csv.DictWriter(buf, fieldnames=COLUMNS, lineterminator="\n")
+    w = csv.DictWriter(buf, fieldnames=list(dict.fromkeys([*COLUMNS, *(c for r in rows for c in r)])), restval="", lineterminator="\n")
     w.writeheader()
     w.writerows(rows)
     return buf.getvalue()
@@ -104,13 +121,32 @@ def row_has_injection(r: dict) -> bool:
     return any(looks_like_injection(v or "") for v in r.values())
 
 
+def _same_value(column: str, a: str, b: str) -> bool:
+    f = {"名前": norm_name, "ふりがな": norm_kana, "電話": digits, "メール": lambda s: s.strip().lower()}.get(column, str.strip)
+    return f(a) == f(b)
+
+
+def lost_values(keep: dict, drop: dict) -> dict:
+    """まとめると表から消える値（両方に書いてあって、中身がちがう欄の、drop の側）。"""
+    return {c: v for c, v in drop.items() if c not in ("番号", "最後に使った日")
+            and v.strip() and (keep.get(c) or "").strip() and not _same_value(c, keep[c], v)}
+
+
+def lost_notes(keep: dict, drop: dict) -> list[str]:
+    lost = lost_values(keep, drop)
+    if not lost:
+        return []
+    return [f'まとめると、{drop["番号"]} 番の次の値は表から消えます：' + "、".join(f"{c}「{v}」" for c, v in lost.items())
+            + "（消した行は merged_rows.json に残ります）"]
+
+
 def merge(rows: list[dict], keep: str, drop: str) -> list[dict]:
     """drop の行を消し、keep の空の欄だけを drop の値で埋める。新しい表を返す（元は変えない）。"""
     by = {r["番号"]: dict(r) for r in rows}
     if keep not in by or drop not in by or keep == drop:
         raise ValueError("まとめる行が見つかりません")
     k, d = by[keep], by[drop]
-    for c in COLUMNS:
+    for c in d:
         if not (k.get(c) or "").strip() and (d.get(c) or "").strip():
             k[c] = d[c]
     if d.get("最後に使った日", "") > k.get("最後に使った日", ""):

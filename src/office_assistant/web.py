@@ -16,9 +16,11 @@ from pathlib import Path
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import __main__ as cli
 from .approvals import Audit, Proposal
+from .files import locked
 from .permissions import LEVELS, PermissionDenied, Permissions
 
 DOCS = cli.ROOT / "docs"
@@ -26,12 +28,15 @@ RUN = cli.ROOT / "runs" / "glm-4.6v-flash-small-asks.json"
 STATIC = {"style.css": "text/css", "app.js": "text/javascript"}
 
 app = FastAPI(title="社内だけで動く事務アシスタント（見本）", docs_url=None, redoc_url=None, openapi_url=None)
+# この PC の名前で呼ばれた時だけ答える（悪いサイトが名前をすりかえて、ブラウザごしに中身を読むのを防ぐ）
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
 
 def ensure_queue() -> None:
     """承認待ちがまだ無ければ、測った記録から並べる（AI は呼ばない）。"""
-    if not (cli.STATE / "queue.json").exists():
-        cli.cmd_propose(type("A", (), {"record": str(RUN)})())
+    with locked(cli.STATE):
+        if not (cli.STATE / "queue.json").exists():
+            cli.cmd_propose(type("A", (), {"record": str(RUN)})())
 
 
 def who(x_user: str | None, perms: Permissions) -> str:
@@ -68,7 +73,8 @@ def no_record():
 @app.get("/api/info")
 def info():
     ensure_queue()
-    perms = Permissions.load(cli.perms_path())
+    with locked(cli.STATE):
+        perms = Permissions.load(cli.perms_path())
     score = json.loads(RUN.read_text(encoding="utf-8"))["score"] if RUN.exists() else None
     return {"users": perms.users, "resources": perms.resources, "grants": perms.grants, "levels": list(LEVELS),
             "score": {k: v for k, v in score.items() if not k.endswith("detail") and k != "misses"} if score else None,
@@ -78,24 +84,26 @@ def info():
 @app.get("/api/proposals")
 def proposals(x_user: str | None = Header(default=None)):
     ensure_queue()
-    q, _ = cli.open_queue()
+    with locked(cli.STATE):
+        q, _ = cli.open_queue()
     user = who(x_user, q.perms)
     return [proposal_json(p) for p in q.visible_to(user)]
 
 
 def decide(pid: str, x_user: str | None, approve: bool):
     ensure_queue()
-    q, state = cli.open_queue()
-    user = who(x_user, q.perms)
-    try:
-        p = (q.approve if approve else q.reject)(pid, user, at=cli.now())
-    except KeyError:
-        raise HTTPException(404, "その案はありません")
-    except PermissionDenied as e:
-        raise HTTPException(403, str(e))
-    except ValueError as e:
-        raise HTTPException(409, str(e))
-    cli.save_queue(q, state)
+    with locked(cli.STATE):  # 読んでから書き終わるまで、ほかの承認を待たせる
+        q, state = cli.open_queue()
+        user = who(x_user, q.perms)
+        try:
+            p = (q.approve if approve else q.reject)(pid, user, at=cli.now())
+        except KeyError:
+            raise HTTPException(404, "その案はありません")
+        except PermissionDenied as e:
+            raise HTTPException(403, str(e))
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+        cli.save_queue(q, state)
     return proposal_json(p)
 
 
@@ -112,10 +120,11 @@ def reject(pid: str, x_user: str | None = Header(default=None)):
 @app.get("/api/audit")
 def audit(x_user: str | None = Header(default=None)):
     """管理者はすべて。ほかの人は、自分の操作と同期の記録だけ。"""
-    perms = Permissions.load(cli.perms_path())
-    user = who(x_user, perms)
-    path = cli.STATE / "audit.jsonl"
-    rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()] if path.exists() else []
+    with locked(cli.STATE):
+        perms = Permissions.load(cli.perms_path())
+        user = who(x_user, perms)
+        path = cli.STATE / "audit.jsonl"
+        rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()] if path.exists() else []
     if not perms.users[user].get("admin"):
         rows = [r for r in rows if r["actor"] in (user, "同期のプログラム")]
     return list(reversed(rows))
@@ -129,15 +138,16 @@ class Grant(BaseModel):
 
 @app.post("/api/permissions")
 def grant(g: Grant, x_user: str | None = Header(default=None)):
-    perms = Permissions.load(cli.perms_path())
-    by = who(x_user, perms)
-    try:
-        perms.grant(by, g.user, g.resource, g.level, audit=Audit(cli.STATE / "audit.jsonl"), at=cli.now())
-    except PermissionDenied as e:
-        raise HTTPException(403, str(e))
-    except ValueError as e:
-        raise HTTPException(422, str(e))
-    cli.save_perms(perms)
+    with locked(cli.STATE):
+        perms = Permissions.load(cli.perms_path())
+        by = who(x_user, perms)
+        try:
+            perms.grant(by, g.user, g.resource, g.level, audit=Audit(cli.STATE / "audit.jsonl"), at=cli.now())
+        except PermissionDenied as e:
+            raise HTTPException(403, str(e))
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+        cli.save_perms(perms)
     return {"grants": perms.grants}
 
 
