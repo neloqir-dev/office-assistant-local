@@ -1,8 +1,11 @@
 import json
+import os
 import re
 import threading
 import unittest
+import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from unittest import mock
 
 from tests.helpers import ROOT
 from office_assistant.llm import LLMError, LocalLLM, parse_openai_response
@@ -68,6 +71,37 @@ class RoundTrip(unittest.TestCase):
         self.assertEqual(body["max_tokens"], 48)
         self.assertEqual(body["temperature"], 0)
         self.assertEqual(body["response_format"]["type"], "json_schema")
+
+    def test_proxy_settings_are_not_used(self):
+        """会社の PC などにプロキシの設定があっても、メールの文はプロキシへ行かず、手元の AI に直接届く。"""
+        class Proxy(FakeLMStudio):
+            hits = []
+
+            def do_POST(self):
+                Proxy.hits.append(self.path)
+                super().do_POST()
+
+        ai, proxy = HTTPServer(("127.0.0.1", 0), FakeLMStudio), HTTPServer(("127.0.0.1", 0), Proxy)
+        for s in (ai, proxy):
+            threading.Thread(target=s.serve_forever, daemon=True).start()
+        p = f"http://127.0.0.1:{proxy.server_port}"
+        env = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy")}
+        env.update({"http_proxy": p, "https_proxy": p, "all_proxy": p})
+        urllib.request.install_opener(None)  # 前のテストが覚えた設定を使わせない
+        try:
+            with mock.patch.dict(os.environ, env, clear=True):
+                llm = LocalLLM(model="m", base_url=f"http://localhost:{ai.server_port}/v1")
+                r = llm.complete("sys", "メールの文", {"type": "object"}, 48)
+        finally:
+            urllib.request.install_opener(None)
+            for s in (ai, proxy):
+                s.shutdown()
+                s.server_close()
+        self.assertEqual(Proxy.hits, [])
+        self.assertEqual(r.text, '{"category":"苦情"}')
+        path, body = FakeLMStudio.bodies[-1]
+        self.assertEqual(path, "/v1/chat/completions")
+        self.assertEqual(body["messages"][1]["content"], "メールの文")
 
     def test_length_means_cut_off(self):
         r = parse_openai_response({"choices": [{"message": {"content": "{"}, "finish_reason": "length"}]}, "m")

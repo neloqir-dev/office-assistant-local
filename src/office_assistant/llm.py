@@ -1,9 +1,10 @@
 """AI を呼ぶのは、このファイルの LocalLLM だけ。つなぐ先は、この PC の中（localhost）に限る。
 
 LM Studio（や Ollama）の OpenAI 互換の口を呼ぶ。1番の見本（mail-triage-assistant）の LocalLLM を写し、
-次の2つを足した：
+次の3つを足した：
 - 接続先が localhost・127.0.0.1・::1 でなければ、作る時点で止める（外の AI サービスを呼べない）
 - 呼んだ先を hosts_used に残し、計測の記録に書く
+- PC のプロキシの設定（http_proxy など）を使わない（メールの文を、プロキシへ送らない）
 Claude などの外の API を呼ぶ部品は、この見本にはありません。
 """
 
@@ -22,6 +23,9 @@ from typing import Protocol
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
 DEFAULT_BASE_URL = "http://localhost:1234/v1"  # LM Studio
 DEFAULT_MODEL = "zai-org/glm-4.6v-flash"
+
+# urlopen は PC のプロキシの設定（環境変数・OS の設定）に従い、localhost あてでもプロキシへ送ることがある。空の設定で必ず直接つなぐ
+_DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 @dataclass
@@ -74,7 +78,7 @@ class LocalLLM:
                                      headers={"Content-Type": "application/json"}, method="POST")
         started = time.monotonic()
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as res:
+            with _DIRECT.open(req, timeout=self.timeout) as res:
                 data = json.loads(res.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             raise LLMError(f"手元の LLM がエラーを返しました（{e.code}）") from e
