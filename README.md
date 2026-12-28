@@ -23,7 +23,7 @@ https://neloqir-dev.github.io/office-assistant-local/ （中身は `docs/index.h
 | --- | --- |
 | ![承認待ち](docs/images/screenshot-desktop-queue.png) | ![測った数字](docs/images/screenshot-desktop-numbers.png) |
 
-| スマートフォン（はじめ） | スマートフォン（仮押さえを承認したあと） |
+| スマートフォン（測った数字） | スマートフォン（仮押さえを承認したあと） |
 | --- | --- |
 | ![スマートフォン](docs/images/screenshot-mobile-top.png) | ![承認のあと](docs/images/screenshot-mobile-approved.png) |
 
